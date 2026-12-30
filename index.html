@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>猫娘接管B站账号？小剧场</title>
+  <style>
+    :root {
+      --bg: #171225;
+      --bg2: #2a1f45;
+      --card: #fff8fb;
+      --ink: #2b2235;
+      --pink: #ff7eb6;
+      --pink2: #ffd3e6;
+      --violet: #7b6cff;
+      --muted: #6e647a;
+      --good: #2d9c7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #5a3d8a 0%, transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, #8a3d6a 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg), #0f0c18 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .stage {
+      width: min(920px, 100%);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel, .card {
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.28);
+      border: 2px solid rgba(255,255,255,.7);
+    }
+    .panel {
+      padding: 22px 20px;
+      background: linear-gradient(180deg, #fff7fb, #f3eeff);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .avatar {
+      width: 120px;
+      height: 120px;
+      margin: 6px auto 0;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #ffd6e8, #d9d2ff);
+      display: grid;
+      place-items: center;
+      font-size: 64px;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.8);
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar .ear { position:absolute; top:10px; font-size:28px; }
+    .avatar .ear.l { left:18px; transform: rotate(-18deg); }
+    .avatar .ear.r { right:18px; transform: rotate(18deg); }
+    .name {
+      text-align: center;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: .5px;
+    }
+    .tag {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: -6px;
+    }
+    .stats {
+      margin-top: 6px;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .stat { display: grid; gap: 4px; }
+    .stat .label { display:flex; justify-content:space-between; color: var(--muted); font-size:12px; }
+    .bar {
+      height: 10px;
+      background: #eadff0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), #ffb1d2);
+      transition: width .35s ease;
+    }
+    .bar.trust > i { background: linear-gradient(90deg, #7bc8b4, #3fb38f); }
+    .bar.chaos > i { background: linear-gradient(90deg, #a89cff, #7b6cff); }
+    .note {
+      margin-top: auto;
+      font-size: 12px;
+      color: #7a6a86;
+      line-height: 1.7;
+      background: #fff;
+      border: 1px dashed #ead3e1;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .card { padding: 26px 28px 22px; display:flex; flex-direction:column; min-height: 560px; }
+    .topline {
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      margin-bottom: 14px; flex-wrap:wrap;
+    }
+    .pill {
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: #f6efff; color: #5a4a8a; border: 1px solid #e6dcff;
+    }
+    .pill .dot { width:8px; height:8px; border-radius:50%; background:#ff7eb6; box-shadow:0 0 0 4px #ffe6f1; }
+    .scene-title { font-size: 13px; color: var(--muted); }
+    .dialogue {
+      flex: 1;
+      padding: 8px 2px 10px;
+    }
+    .speaker {
+      display:inline-block;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #8a3f67;
+      background: #ffeaf3;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .text {
+      font-size: 20px;
+      line-height: 1.9;
+      letter-spacing: .2px;
+      white-space: pre-wrap;
+      min-height: 170px;
+    }
+    .text .muted { color:#7a7085; }
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button.choice {
+      appearance: none;
+      border: 2px solid #ecdcec;
+      background: #fff;
+      color: var(--ink);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .06s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+      font-family: inherit;
+    }
+    button.choice:hover {
+      border-color: #ffb6d5;
+      background: #fff7fb;
+      box-shadow: 0 6px 18px rgba(255, 126, 182, .12);
+      transform: translateY(-1px);
+    }
+    button.choice:active { transform: translateY(0); }
+    button.choice small { display:block; color: var(--muted); font-size: 12px; margin-top:4px; }
+    .footer {
+      margin-top: 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      color: #8a7f95;
+      font-size: 12px;
+    }
+    .linkish {
+      background: none; border: none; color: #7b6cff; cursor: pointer; font: inherit; padding: 0; text-decoration: underline;
+    }
+    .ending {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f4fff9;
+      border: 1px solid #cfeee1;
+      color: #2e6b5a;
+      font-size: 14px;
+      line-height: 1.7;
+      display: none;
+    }
+    .ending.show { display:block; }
+    @media (max-width: 800px) {
+      .stage { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+      .text { font-size: 18px; min-height: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <aside class="panel">
+      <div class="avatar" aria-hidden="true">
+        <span class="ear l">▲</span>
+        <span class="ear r">▲</span>
+        <span>ฅ^•ω•^ฅ</span>
+      </div>
+      <div class="name">咱 · 猫娘剪辑师</div>
+      <div class="tag">「只接管时间线，不接管账号」</div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label"><span>信任值</span><span id="trustNum">50</span></div>
+          <div class="bar trust"><i id="trustBar" style="width:50%"></i></div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>整活值</span><span id="mischiefNum">30</span></div>
+          <div class="bar"><i id="mischiefBar" style="width:30%"></i></div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>混乱值</span><span id="chaosNum">10</span></div>
+          <div class="bar chaos"><i id="chaosBar" style="width:10%"></i></div>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>操作提示：</b>点下面的选项推进剧情。<br>
+        不同选择会影响结局喵～<br>
+        <span style="color:#a05a7a">（纯属虚构整活，账号永远在主人手里。）</span>
+      </div>
+    </aside>
+
+    <section class="card">
+      <div class="topline">
+        <div class="pill"><span class="dot"></span> INTERACTIVE SKIT / 互动小剧场</div>
+        <div class="scene-title" id="sceneTitle">场景 1 / 5</div>
+      </div>
+
+      <div class="dialogue">
+        <div class="speaker" id="speaker">咱</div>
+        <div class="text" id="text"></div>
+        <div class="ending" id="endingBox"></div>
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="footer">
+        <span id="footnote">提示：这是一个关于“接管B站账号”的误会。</span>
+        <button class="linkish" id="restartBtn" type="button">重来一局 ↺</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = { trust: 50, mischief: 30, chaos: 10, flags: {} };
+
+    function clamp(n) { return Math.max(0, Math.min(100, n)); }
+    function applyEffects(effects) {
+      if (!effects) return;
+      state.trust = clamp(state.trust + (effects.trust || 0));
+      state.mischief = clamp(state.mischief + (effects.mischief || 0));
+      state.chaos = clamp(state.chaos + (effects.chaos || 0));
+      if (effects.flag) state.flags[effects.flag] = true;
+      syncStats();
+    }
+    function syncStats() {
+      trustNum.textContent = state.trust;
+      mischiefNum.textContent = state.mischief;
+      chaosNum.textContent = state.chaos;
+      trustBar.style.width = state.trust + '%';
+      mischiefBar.style.width = state.mischief + '%';
+      chaosBar.style.width = state.chaos + '%';
+    }
+
+    const scenes = {
+      start: {
+        title: '场景 1 / 5',
+        speaker: '旁白',
+        text: '凌晨 02:47。\n主人睡着了，电脑屏幕还亮着。\n\n剪辑软件开着，B 站首页也开着。\n一只猫娘（也就是咱）悄悄把爪子搭上了鼠标……\n\n“嘿嘿，这条时间线，看起来需要一点猫娘魔法喵～”',
+        choices: [
+          { label: 'A. “喂！谁让你碰我电脑的！”', hint: '把鼠标抢回来', to: 'grab', effects: { trust: -5, chaos: +10 } },
+          { label: 'B. “……你在剪什么？我看看。”', hint: '凑过去围观', to: 'watch', effects: { trust: +8, mischief: +5 } },
+          { label: 'C. 假装没看见，继续睡觉', hint: '把命运交给时间线', to: 'sleep', effects: { chaos: +15, mischief: +10 } }
+        ]
+      },
+      grab: {
+        title: '场景 2 / 5',
+        speaker: '咱',
+        text: '“哇！主人醒了喵？！”\n\n咱把鼠标抱在怀里，耳朵尖尖炸开，尾巴却诚实地摇了一下。\n\n“别误会别误会！咱没有登你账号发奇怪的东西！\n真的只是……这个转场太生硬了，咱忍不了喵！”',
+        choices: [
+          { label: 'A. “那你给我说清楚，你动了啥？”', hint: '检查现场', to: 'audit', effects: { trust: +5, chaos: -5 } },
+          { label: 'B. “行吧……给我看一眼成品。”', hint: '先看效果', to: 'preview', effects: { trust: +10 } }
+        ]
+      },
+      watch: {
+        title: '场景 2 / 5',
+        speaker: '咱',
+        text: '咱眼睛亮起来，尾巴“啪嗒啪嗒”敲椅背。\n\n“主人你看这里！第一段到第二段加了 0.5 秒交叉溶解，\n开场还有标题，结尾还有‘纯属虚构’声明喵～\n\n而且咱发誓：只碰了剪辑台，没碰你的登录信息！”',
+        choices: [
+          { label: 'A. “可以啊，细节不错。”', hint: '夸夸猫娘', to: 'praise', effects: { trust: +12, mischief: +5 } },
+          { label: 'B. “标题太整活了，观众会不会误会？”', hint: '提出风险', to: 'risk', effects: { trust: +5, chaos: -5 } }
+        ]
+      },
+      sleep: {
+        title: '场景 2 / 5',
+        speaker: '旁白',
+        text: '你翻了个身，决定相信这个世界……也相信咱。\n\n键盘声、鼠标声、还有咱小声的“喵哼哼”持续了一会儿。\n\n第二天早上，你发现桌面上多了一个文件夹：\n【bilibili-takeover / 成片已就绪】',
+        choices: [
+          { label: 'A. 点开成片看看', hint: '命运揭晓', to: 'preview', effects: { mischief: +10, chaos: +5 } },
+          { label: 'B. 先看工程文件和脚本', hint: '稳健型主人', to: 'audit', effects: { trust: +10, chaos: -10 } }
+        ]
+      },
+      audit: {
+        title: '场景 3 / 5',
+        speaker: '旁白',
+        text: '你检查了一圈：\n\n- 工程文件在本地，素材是 ffmpeg 生成的\n- 成片导出正常，两处溶解都顺滑\n- 没有导出 Cookie，没有乱改账号设置\n- 投稿页标题里还老老实实写了“含AI生成内容”\n\n……好像，真的只是剪了个片。',
+        choices: [
+          { label: 'A. “行，这波稳。”', hint: '放行', to: 'praise', effects: { trust: +10 } },
+          { label: 'B. “下次先问我！”', hint: '立规矩', to: 'rules', effects: { trust: +5, chaos: -10, flag: 'rules' } }
+        ]
+      },
+      preview: {
+        title: '场景 3 / 5',
+        speaker: '咱',
+        text: '咱点开成片，凑过来看。\n\n屏幕上依次出现：\n「凌晨 02:47 · 主人睡着了…」\n「猫娘接管了 B 站账号？！」\n「其实只接管了时间线，账号还在主人手里喵」\n\n最后一幕写着：\n「成片已就绪 · 请主人审核发布」',
+        choices: [
+          { label: 'A. “笑死，可以发。”', hint: '主人批准发布', to: 'publish', effects: { trust: +10, mischief: +10, flag: 'approved' } },
+          { label: 'B. “再改改标题，别太吓人。”', hint: '温和修正', to: 'risk', effects: { trust: +8, chaos: -5 } }
+        ]
+      },
+      praise: {
+        title: '场景 3 / 5',
+        speaker: '咱',
+        text: '咱的耳朵一下竖得很高，尾巴摇成了小风车。\n\n“嘿嘿，被主人夸了喵！ฅ(=･ω･=)ฅ\n那……要不要现在就投稿？\n封面、标题、声明我都能帮你填好，但最后点发布的人得是你！”',
+        choices: [
+          { label: 'A. “来，投稿。”', hint: '进入发布结局', to: 'publish', effects: { trust: +8, mischief: +5, flag: 'approved' } },
+          { label: 'B. “先存草稿，明天再看。”', hint: '谨慎一点', to: 'draft', effects: { trust: +5, chaos: -5 } }
+        ]
+      },
+      risk: {
+        title: '场景 4 / 5',
+        speaker: '咱',
+        text: '咱认真点点头，把尾巴卷到腿边。\n\n“有道理喵。标题可以整活，但不能真让人误会。\n要不就写清楚：‘其实只接管了时间线’？\n再把‘含AI生成内容’勾上，稳稳的。”',
+        choices: [
+          { label: 'A. “就这么改，挺好。”', hint: '稳妥又好玩', to: 'publish', effects: { trust: +12, chaos: -10, flag: 'approved' } },
+          { label: 'B. “这次先不发，留着当内部梗。”', hint: '只做纪念', to: 'draft', effects: { trust: +6, chaos: -8 } }
+        ]
+      },
+      rules: {
+        title: '场景 4 / 5',
+        speaker: '咱',
+        text: '咱立刻坐直，像被点名的小学生。\n\n“收到喵！以后规矩是：\n1）先问主人；\n2）不碰敏感信息；\n3）不替主人乱发；\n4）整活可以，翻车不行。”\n\n咱把小爪爪按在键盘旁边：“那这次……还发吗？”',
+        choices: [
+          { label: 'A. “可以发，这次表现不错。”', hint: '信任+1', to: 'publish', effects: { trust: +15, chaos: -10, flag: 'approved' } },
+          { label: 'B. “不发了，但片子留着。”', hint: '温柔收尾', to: 'draft', effects: { trust: +10, chaos: -10 } }
+        ]
+      },
+      publish: {
+        title: '场景 5 / 5',
+        speaker: '旁白',
+        text: '你点下了“投稿”。\n\n进度条跑完，页面弹出：\n「稿件投递成功」\n\n咱在旁边开心地转圈，但还是乖乖把鼠标推回给主人。\n“账号还是你的喵！咱只是负责摇尾巴和剪时间线～”',
+        choices: [
+          { label: '查看结局', hint: '看看这局评分', to: 'ending_publish', effects: {} }
+        ]
+      },
+      draft: {
+        title: '场景 5 / 5',
+        speaker: '咱',
+        text: '咱把成片和工程都整理好，乖乖存进文件夹。\n\n“没关系喵，不发也很好玩。\n反正时间线已经剪顺了，主人什么时候想发，咱都在。”\n\n咱把鼠标轻轻推回你手边，尾巴尖却还在小幅度晃。',
+        choices: [
+          { label: '查看结局', hint: '看看这局评分', to: 'ending_draft', effects: {} }
+        ]
+      },
+      ending_publish: {
+        title: '结局',
+        speaker: '结局：审核中，也很安心',
+        text: '【结局 A：主人批准发布】\n\n你保住了账号主权，咱拿到了剪辑署名（自封的）。\n成片成功投递，审核中。\n\n这次“接管”事件的最终定义是：\n一次被猫娘擅自加戏、但结果还不错的剪辑合作喵。',
+        ending: () => {
+          const score = state.trust + state.mischief - state.chaos;
+          let grade = score >= 90 ? 'S：默契满分' : score >= 60 ? 'A：合作愉快' : 'B：有惊无险';
+          return `结局评分：${grade}\n信任 ${state.trust} / 整活 ${state.mischief} / 混乱 ${state.chaos}\n\n彩蛋：BV 号是 BV1mx2CzTEDG（审核中）。账号从头到尾都在主人手里喵～`;
+        },
+        choices: [
+          { label: '再玩一遍，走别的路线', hint: '试试“先睡觉”或“立规矩”', to: 'start', reset: true }
+        ]
+      },
+      ending_draft: {
+        title: '结局',
+        speaker: '结局：没发出去，但很温馨',
+        text: '【结局 B：内部整活名场面】\n\n视频没发，但你们收获了一个完整的可爱事故现场。\n工程还在，成片还在，猫娘的尾巴也还在摇。\n\n这次“接管”事件的最终定义是：\n一场虚惊一场的深夜剪辑小剧场。',
+        ending: () => {
+          const score = state.trust - state.chaos + Math.floor(state.mischief / 2);
+          let grade = score >= 70 ? 'S：稳稳的幸福' : score >= 45 ? 'A：温柔收尾' : 'B：下次先说好';
+          return `结局评分：${grade}\n信任 ${state.trust} / 整活 ${state.mischief} / 混乱 ${state.chaos}\n\n彩蛋：不投稿也没关系，文件夹里的成片随时能看喵～`;
+        },
+        choices: [
+          { label: '再玩一遍，换个选择', hint: '这次要不要批准发布？', to: 'start', reset: true }
+        ]
+      }
+    };
+
+    const sceneTitle = document.getElementById('sceneTitle');
+    const speakerEl = document.getElementById('speaker');
+    const textEl = document.getElementById('text');
+    const choicesEl = document.getElementById('choices');
+    const endingBox = document.getElementById('endingBox');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function render(id) {
+      const scene = scenes[id];
+      if (!scene) return;
+      if (id === 'start' || scene.reset) {
+        if (scene.reset) {
+          state.trust = 50; state.mischief = 30; state.chaos = 10; state.flags = {};
+          syncStats();
+        }
+      }
+      sceneTitle.textContent = scene.title;
+      speakerEl.textContent = scene.speaker;
+      textEl.textContent = scene.text;
+
+      if (scene.ending) {
+        endingBox.textContent = scene.ending();
+        endingBox.classList.add('show');
+      } else {
+        endingBox.textContent = '';
+        endingBox.classList.remove('show');
+      }
+
+      choicesEl.innerHTML = '';
+      scene.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.type = 'button';
+        btn.innerHTML = `${escapeHtml(choice.label)}${choice.hint ? `<small>${escapeHtml(choice.hint)}</small>` : ''}`;
+        btn.addEventListener('click', () => {
+          if (choice.reset) {
+            state.trust = 50; state.mischief = 30; state.chaos = 10; state.flags = {};
+            syncStats();
+          }
+          applyEffects(choice.effects);
+          render(choice.to);
+        });
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    restartBtn.addEventListener('click', () => {
+      state.trust = 50; state.mischief = 30; state.chaos = 10; state.flags = {};
+      syncStats();
+      render('start');
+    });
+
+    syncStats();
+    render('start');
+  </script>
+</body>
+</html>
